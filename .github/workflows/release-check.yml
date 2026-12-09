@@ -1,0 +1,77 @@
+name: Frozen release container verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_tag:
+        description: Public verification candidate release tag
+        required: true
+        type: string
+      archive_sha256:
+        description: Approved SHA-256 of the CPU release ZIP
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CANDIDATE_TAG: ${{ inputs.candidate_tag }}
+      ARCHIVE_SHA256: ${{ inputs.archive_sha256 }}
+      MOLPROP_EVIDENCE: ../container-evidence
+      MOLPROP_BROWSER_CHANNEL: bundled
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.19.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Download and verify the candidate as a public visitor
+        run: |
+          [[ "$CANDIDATE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]]
+          [[ "$ARCHIVE_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          curl --fail --show-error --silent --location --retry 3 \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$CANDIDATE_TAG/molprop-studio-cpu-v0.1.0.zip" \
+            --output "$RUNNER_TEMP/molprop-studio-cpu-v0.1.0.zip"
+          mkdir container-evidence
+          python scripts/release_cpu.py verify "$RUNNER_TEMP/molprop-studio-cpu-v0.1.0.zip" \
+            --sha256 "$ARCHIVE_SHA256" --extract "$RUNNER_TEMP/molprop-release" | tee container-evidence/archive.json
+      - name: Build the CPU image from the clean source checkout
+        run: docker build --platform linux/amd64 --pull -t molprop-studio:verification .
+      - name: Start the constrained CPU container
+        run: |
+          start=$(date +%s%N)
+          docker run -d --name molprop-verification --cpus 2 --memory 1g --memory-swap 1g \
+            --read-only --tmpfs /tmp:rw --env HOME=/tmp -p 127.0.0.1:8000:8000 \
+            --mount "type=bind,src=$RUNNER_TEMP/molprop-release/serving,dst=/serving,readonly" \
+            molprop-studio:verification
+          curl --fail --show-error --silent --retry 30 --retry-connrefused --retry-delay 1 \
+            http://127.0.0.1:8000/api/ready | tee container-evidence/readiness.json
+          echo "cold_start_ms=$(( ($(date +%s%N) - start) / 1000000 ))" | tee container-evidence/cold-start.txt
+          docker exec molprop-verification python -c \
+            "import pathlib, torch; assert not torch.cuda.is_available(); assert torch.version.cuda is None; assert not pathlib.Path('/app/data').exists()"
+      - run: npm --prefix frontend ci --no-audit --no-fund
+      - run: npm --prefix frontend exec -- playwright install --with-deps chromium
+      - run: npm --prefix frontend run smoke
+      - name: Repeat the bounded four-model batch
+        run: |
+          python scripts/smoke_cpu_load.py --url http://127.0.0.1:8000 | tee container-evidence/repeated-batch.json
+          docker exec molprop-verification cat /sys/fs/cgroup/memory.peak | tee container-evidence/memory-peak-bytes.txt
+          docker inspect --format 'oom={{.State.OOMKilled}} running={{.State.Running}}' molprop-verification | tee container-evidence/container-state.txt
+          grep -Fx 'oom=false running=true' container-evidence/container-state.txt
+      - name: Save container logs
+        if: always()
+        run: docker logs molprop-verification > container-evidence/container.log 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verified-container-evidence
+          path: container-evidence
+      - name: Stop the verification container
+        if: always()
+        run: docker rm -f molprop-verification || true

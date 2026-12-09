@@ -1,0 +1,24 @@
+freeze = "aqsoldb-freeze.toml"
+seeds = [11, 23, 47]
+
+[model]
+hidden = 128
+layers = 3
+dropout = 0.1
+
+[training]
+lr = 0.001
+weight_decay = 0.0001
+beta = 1.0
+batch_size = 64
+max_epochs = 100
+patience = 12
+num_workers = 0
+cpu_threads = 4
+
+[verification]
+same_device_atol = 1e-6
+same_device_rtol = 1e-6
+cpu_atol = 1e-4
+cpu_rtol = 1e-5
+metrics_atol = 1e-12

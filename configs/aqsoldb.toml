@@ -1,0 +1,11 @@
+[source]
+url = "https://dataverse.harvard.edu/api/access/datafile/4259610"
+file_id = 4259610
+sha256 = "0b593f7b55abbe477ba4284aefd7b5450551f4ed21ac4aed80a097931141c9a4"
+size = 852658
+rows = 9982
+timeout_seconds = 30
+
+[paths]
+cache = "../data/raw/solubility_aqsoldb.tsv"
+output = "../data/processed"

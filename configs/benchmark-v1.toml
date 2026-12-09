@@ -1,0 +1,62 @@
+schema_version = "1"
+freeze = "aqsoldb-freeze.toml"
+baselines = "baselines.toml"
+graph = "mpnn.toml"
+family_order = ["train_median", "ridge_descriptors", "xgb_morgan_descriptors", "mpnn"]
+selection_seeds = [11, 23]
+final_seeds = [11, 23, 47]
+serving_seed = 11
+selection_metric = "lowest mean validation MAE; exact ties follow candidate or family order"
+coverage = "intersection of finite predictions across every frozen fit; report all missing IDs locally"
+metrics = ["mae", "rmse", "r2"]
+metrics_atol = 1e-12
+prediction_batch_size = 128
+similarity_bands = [0.0, 0.4, 0.6, 0.8, 1.0]
+
+[grid]
+train_median = ["fixed"]
+ridge_descriptors = [1.0, 0.1, 10.0]
+xgb_morgan_descriptors = [4, 3, 6]
+mpnn = [0.1, 0.0, 0.2]
+
+[timing]
+rows = 128
+batch_sizes = [1, 128]
+warmup = 3
+passes = 10
+torch_cpu_threads = 4
+blas_threads = 1
+
+[bootstrap]
+replicates = 10000
+seed = 2027
+rng = "PCG64"
+quantiles = [0.025, 0.975]
+unit = "frozen split component"
+estimand = "molecule-weighted MPNN minus validation-selected classical absolute error, paired by seed"
+
+[devices]
+train_median = "cpu"
+ridge_descriptors = "cpu"
+xgb_morgan_descriptors = "cpu"
+mpnn = "cuda"
+
+[prior.phase1]
+path = "runs/phase1-win"
+metadata_sha256 = "6dac866b5eedf854789d7e86f3b5b44eb125d39accdce3004f7206290db4f451"
+verification_sha256 = "36631c46d0d64361a72200fa9b3f2831c44399efbe3e344eb49946af29db5c84"
+
+[prior.graph11]
+path = "runs/phase2-cuda-seed-11"
+metadata_sha256 = "b4e3adad4e5d3203fb9d90aecfd57b1e9e8b40f2e545cdf2b2ccc7ded8ac5d9e"
+verification_sha256 = "27f0021579de30464d53fed9eee9483dc22a59d480fc0f2e2b52953498a10bca"
+
+[prior.graph23]
+path = "runs/phase2-cuda-seed-23"
+metadata_sha256 = "433513293302dce2ed6e02dcf9c63722ed7a797171dc6599cda4f4aab276d3ff"
+verification_sha256 = "c8da6b81591bd2a44cbe3e2f6faebcb0d33afd28df953e78dc2b456f5cde1d11"
+
+[prior.graph47]
+path = "runs/phase2-cuda-seed-47"
+metadata_sha256 = "4694c8744620ab9cce4e3d343d7d67c3d87c220d90b9d62145b57890d72cef9b"
+verification_sha256 = "bdc3f79831793120bbc6d7c14b5dd3582664335083fc98c4f8bbf6c4e64bf1ec"

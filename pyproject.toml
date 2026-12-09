@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "molprop"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["rdkit==2025.9.6", "numpy==2.2.6", "Pillow==12.2.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

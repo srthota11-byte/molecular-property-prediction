@@ -1,0 +1,25 @@
+manifest_sha256 = "963b2cabbc13b3c1d44c9ad39a7bca338070455d73912692a0b998c37b566072"
+source_sha256 = "0b593f7b55abbe477ba4284aefd7b5450551f4ed21ac4aed80a097931141c9a4"
+preprocessing_version = "1"
+split_version = "1"
+seed = 42
+
+[reference_environment]
+python = "3.12.10"
+rdkit = "2025.09.6"
+numpy = "2.2.6"
+Pillow = "12.2.0"
+
+[folds.train]
+rows = 6120
+membership_sha256 = "5ebdb0be804acffa3227aeb24bc06d472cf95f2af25e081c87bc35e4cae331fd"
+tsv_sha256 = "222d29f88314099cab66e44f5dbe0b7c2042463691fe00ad662d720f9cb9d81c"
+
+[folds.validation]
+rows = 874
+membership_sha256 = "a4a21a07a5ca57d6b693646ec13d5ac8aba40a1b2bcbef01272a04ecd77594d4"
+tsv_sha256 = "e4a948b7a85bcbe600e9bb106b613a23c4e7f15081e74a0cda08d70234696414"
+
+[folds.test]
+rows = 1748
+membership_sha256 = "7be3ac3ed54ae1b428d65cf21e8741e2b9170235c49da2dd9d55826464bb836f"

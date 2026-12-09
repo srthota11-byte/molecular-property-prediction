@@ -1,0 +1,41 @@
+name: Deploy frozen benchmark to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.19.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/configure-pages@v5
+      - run: npm --prefix frontend ci --no-audit --no-fund
+      - name: Build the API-free benchmark at the repository subpath
+        run: |
+          npm --prefix frontend run build:pages -- --base="/${GITHUB_REPOSITORY#*/}/"
+          python scripts/release_cpu.py pages --site frontend/dist-pages \
+            --benchmark docs/public/benchmark-public.json --video docs/public/walkthrough.mp4 \
+            --captions docs/public/walkthrough.vtt
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist-pages
+      - uses: actions/deploy-pages@v4
+        id: deployment

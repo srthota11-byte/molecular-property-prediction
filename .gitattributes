@@ -1,0 +1,4 @@
+* text=auto eol=lf
+docs/public/benchmark-public.json -text
+*.png binary
+*.mp4 binary

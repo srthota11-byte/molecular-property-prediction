@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+MolProp Studio runs structure-based solubility inference locally on CPU.
+
+00:00:03.000 --> 00:00:12.000
+Compare MPNN and XGBoost on aspirin. Zoom, pan and reset its RDKit depiction.
+
+00:00:12.000 --> 00:00:24.000
+Upload a demonstration CSV. Review two predictions and two row-level errors.
+
+00:00:24.000 --> 00:00:30.000
+Download the results as CSV without another inference request.
+
+00:00:30.000 --> 00:00:43.000
+XGBoost had the lowest held-out mean MAE. MPNN remains the serving default.
