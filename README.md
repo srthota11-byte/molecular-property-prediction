@@ -2,7 +2,7 @@
 
 **Predict aqueous solubility from molecular structure.** MolProp Studio combines a local CPU prediction app with a reproducible benchmark on AqSolDB. Paste a SMILES string, inspect its RDKit 2D depiction, compare four frozen models, or upload a CSV and export the results.
 
-[Benchmark dashboard](https://srthota11-byte.github.io/molecular-property-prediction/) · [CPU release](https://github.com/srthota11-byte/molecular-property-prediction/releases/latest) · [Walkthrough](https://srthota11-byte.github.io/molecular-property-prediction/#walkthrough)
+[Benchmark dashboard](https://srthota11-byte.github.io/molecular-property-prediction/) · [CPU release](https://github.com/srthota11-byte/molecular-property-prediction/releases/latest) · [Walkthrough](https://srthota11-byte.github.io/molecular-property-prediction/#walkthrough) · [Release verification](docs/phase-5-report.md)
 
 ![MolProp Studio compares two model predictions for aspirin, with an RDKit structure preview](docs/public/preview.png)
 
