@@ -136,7 +136,7 @@ def main():
         pack.add_argument(f"--{arg}", required=True, type=Path)
     check = actions.add_parser("verify")
     check.add_argument("archive", type=Path)
-    check.add_argument("--sha256", required=True)
+    check.add_argument("--sha256", dest="expected_sha", required=True)
     check.add_argument("--extract", type=Path)
     static = actions.add_parser("pages")
     for arg in ("site", "benchmark", "video", "captions"):
