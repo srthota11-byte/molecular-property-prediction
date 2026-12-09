@@ -22,9 +22,12 @@ RUN pip install --no-cache-dir --no-build-isolation --no-deps . && pip check && 
 FROM python:3.12.10-slim-bookworm@sha256:fd95fa221297a88e1cf49c55ec1828edd7c5a428187e67b5d1805692d11588db
 ENV PATH="/opt/venv/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends libxrender1 libxext6 libexpat1 libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=dependencies /opt/venv /opt/venv
 COPY --from=frontend /src/dist ./site
 RUN mkdir /serving
 USER 10001:10001
+RUN python -c "import torch, xgboost; from molprop.serving import depict, parse_structure; assert torch.version.cuda is None and depict(parse_structure('CCO')[1])"
 EXPOSE 8000
 CMD ["python", "-m", "molprop.app", "--host", "0.0.0.0", "--port", "8000", "--bundle", "/serving", "--frontend", "/app/site"]

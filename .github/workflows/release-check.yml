@@ -15,6 +15,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   verify:
     runs-on: ubuntu-24.04
@@ -50,8 +54,20 @@ jobs:
             --read-only --tmpfs /tmp:rw --env HOME=/tmp -p 127.0.0.1:8000:8000 \
             --mount "type=bind,src=$RUNNER_TEMP/molprop-release/serving,dst=/serving,readonly" \
             molprop-studio:verification
-          curl --fail --show-error --silent --retry 30 --retry-connrefused --retry-delay 1 \
-            http://127.0.0.1:8000/api/ready | tee container-evidence/readiness.json
+          ready=false
+          for attempt in {1..50}; do
+            if curl --fail --silent --max-time 2 http://127.0.0.1:8000/api/ready > container-evidence/readiness.json; then
+              ready=true
+              break
+            fi
+            [[ "$(docker inspect --format '{{.State.Running}}' molprop-verification)" == true ]] || break
+            sleep 1
+          done
+          if [[ "$ready" != true ]]; then
+            docker logs molprop-verification
+            exit 1
+          fi
+          cat container-evidence/readiness.json
           echo "cold_start_ms=$(( ($(date +%s%N) - start) / 1000000 ))" | tee container-evidence/cold-start.txt
           docker exec molprop-verification python -c \
             "import pathlib, torch; assert not torch.cuda.is_available(); assert torch.version.cuda is None; assert not pathlib.Path('/app/data').exists()"
