@@ -7,10 +7,11 @@ This archive contains the four frozen serving checkpoints, the pinned manifest, 
 Compare the ZIP's SHA-256 with the checksum listed on the release. From the source checkout, verify and extract into a new directory:
 
 ```sh
-python scripts/release_cpu.py verify molprop-studio-cpu-v0.1.0.zip --sha256 <release-sha256> --extract cpu-release
+RELEASE_SHA256='replace-with-the-sha256-from-the-release'
+python scripts/release_cpu.py verify molprop-studio-cpu-v0.1.0.zip --sha256 "$RELEASE_SHA256" --extract cpu-release
 ```
 
-In a fresh Python 3.12 virtual environment, install the official platform-specific CPU Torch wheel and the pinned dependencies. From the matching source checkout, run these commands using the virtual environment's Python:
+For the pinned native CPU setup, use Python 3.12 on x86-64 Linux. From the matching source checkout, run these commands using a fresh virtual environment.
 
 ```sh
 python -m pip install --only-binary=:all: --no-deps -r requirements-graph-linux.txt

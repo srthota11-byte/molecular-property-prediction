@@ -8,13 +8,14 @@
 
 ## Run the CPU release
 
-Clone the matching source tag and download the ZIP and checksum from the [release](https://github.com/srthota11-byte/molecular-property-prediction/releases/latest). From the source checkout, extract the approved ZIP to a new directory:
+Check out the [v0.1.0 source tag](https://github.com/srthota11-byte/molecular-property-prediction/tree/v0.1.0) and download the ZIP and checksum from the [matching release](https://github.com/srthota11-byte/molecular-property-prediction/releases/tag/v0.1.0). From that checkout, set the published SHA-256 and verify the ZIP before extracting it into a new directory.
 
 ```sh
-python scripts/release_cpu.py verify molprop-studio-cpu-v0.1.0.zip --sha256 <published-sha256> --extract cpu-release
+RELEASE_SHA256='replace-with-the-sha256-from-the-release'
+python scripts/release_cpu.py verify molprop-studio-cpu-v0.1.0.zip --sha256 "$RELEASE_SHA256" --extract cpu-release
 ```
 
-Create and activate a Python 3.12 virtual environment. Run the following with its Python executable. The CPU Torch lock resolves Windows and Linux wheels from the official CPU index.
+For the pinned native CPU setup, use Python 3.12 on x86-64 Linux. Create and activate a virtual environment and run these commands with its Python executable. The Docker instructions below target linux/amd64.
 
 ```sh
 python -m pip install --only-binary=:all: --no-deps -r requirements-graph-linux.txt
